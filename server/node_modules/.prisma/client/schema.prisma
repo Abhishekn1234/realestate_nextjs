@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+
+  properties    Property[]
+  inquiries     Inquiry[]
+  refreshTokens RefreshToken[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Property {
+  id String @id @default(uuid())
+
+  title       String
+  description String
+
+  city     String
+  location String
+
+  price    Int
+  bedrooms Int
+
+  propertyType String
+
+  images String[]
+
+  userId String
+
+  owner User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  inquiries Inquiry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([city])
+  @@index([price])
+  @@index([propertyType])
+  @@index([bedrooms])
+}
+
+model Inquiry {
+  id String @id @default(uuid())
+
+  message String
+
+  propertyId String
+  userId     String
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([propertyId, userId])
+}
+
+model RefreshToken {
+  id String @id @default(uuid())
+
+  token String @unique
+
+  expiresAt DateTime
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
